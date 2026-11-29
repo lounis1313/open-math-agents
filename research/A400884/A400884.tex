@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,geometry,xcolor,hyperref,fancyhdr}
+\geometry{left=25mm,right=25mm,top=25mm,bottom=25mm}
+\definecolor{ink}{HTML}{153850}
+\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink,pdftitle={A second-order law and large jumps for OEIS A400884},pdfauthor={lounis1313 with OpenAI Codex}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{ink}OEIS A400884}\rhead{\small\color{ink}Research note, 29 November 2026}\cfoot{\small\thepage}
+\setlength{\headheight}{15pt}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\Pset}{\mathcal P}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\sect}[1]{\vspace{2pt}{\large\bfseries\color{ink}#1}\par}
+\newcommand{\subt}[1]{\textbf{#1.}\ }
+\begin{document}
+{\LARGE\bfseries\color{ink} A second-order law and large jumps\\[2pt] for OEIS A400884}\par
+{\large lounis1313, with OpenAI Codex}\par
+\textit{Research manuscript for mathematical review.}
+
+\sect{What is being counted?}
+Janaka Rodrigo's sequence $a(n)$ counts placements of two similar integer right triangles that fill one right angle at the corner of an $n$ by $n$ square, with the conventions of the OEIS entry [1]. Benoît Cloitre [2] proved a first-order estimate and proposed a second-order term with linear error. Write
+\[
+  L=\frac{4\log(1+\sqrt2)+\pi}{\pi^2}=0.6755171464\ldots,\qquad
+  E(n)=a(n)-K n^2+L n\log n ,
+\]
+where $K$ is the convergent shape sum on page 2. All logarithms are natural.
+
+\sect{Results}
+For integer $n$ tending to infinity, the second coefficient does hold pointwise:
+\[
+  \lim_{n\to\infty}\frac{K n^2-a(n)}{n\log n}=L .
+\]
+The proposed remainder $E(n)=O(n)$ fails. More precisely,
+\[
+ \limsup_{n\to\infty}\frac{|E(n)|}{n\log\log n}\ \geq\ L .
+\]
+A linear error does hold after averaging in the following signed sense:
+\[
+ \sum_{n\le M} E(n)=O(M^2).
+\]
+The final estimate permits positive and negative errors to cancel.
+
+\sect{Context and attribution}
+Cloitre's note derives the same candidate $L$ from the density of primitive triples and poses the fractional-part question explicitly. A previously posted Lean submission by \texttt{Aryan-Poonacha} [3] already refutes the linear error using simultaneous jumps. We give a quantitative bound for those jumps, an averaged estimate, and a proof of the pointwise second coefficient. The earlier submission has priority for the jump obstruction.
+
+\subt{En bref} Le coefficient proposé pour compter ces triangles est exact. En revanche, pour certaines tailles du carré, tant de nouvelles configurations apparaissent d'un seul coup que l'erreur dépasse tout multiple fixé de $n$. Les deux conclusions sont compatibles, car $\log\log n$ croît bien plus lentement que $\log n$.
+
+\newpage
+\sect{1. The floor sum and the size of a family of shapes}
+Let $\Pset$ be the primitive Pythagorean triples $(x,y,z)$ with $0<x<y<z$, and put $w=1/y+1/z$ for each such triple. The exact floor formula in [1,2] and its leading constant are
+\[
+ a(n)=\sum_{\Pset}\big(\lfloor n/y\rfloor+\lfloor n/z\rfloor\big)^2,
+ \qquad K=\sum_{\Pset}w^2 .
+\]
+Only shapes with $y\le n$ contribute to the first sum. For example, $a(59)=771$, $a(60)=906$ and $a(61)=909$. One extra unit of side length adds 135 placements at the first step and three at the second.
+
+We need the estimate
+\begin{equation}
+ H(X):=\sum_{z\le X}w=\frac L2\log X+O(1),\qquad
+ \#\{(x,y,z)\in\Pset:z\le X\}=O(X).
+ \tag{1}
+\end{equation}
+Use Euclid's bijective parametrization by integers $u>v>0$, coprime and of opposite parity. With $u+\ii v=r e^{\ii\theta}$, one has
+\[
+ \begin{gathered}0<\theta<\pi/4,\quad z=r^2,\quad y=r^2\max(\cos 2\theta,\sin 2\theta),\\[2pt] w=f(\theta)/r^2,\qquad f(\theta)=1+\frac1{\max(\cos2\theta,\sin2\theta)}.\end{gathered}
+\]
+In a sector of radius $R$ and angle interval $I\subset[0,\pi/4]$, ordinary lattice counting in each class modulo 2 has error $O(R+1)$, uniformly in $I$. This follows by covering the boundary, of length $O(R)$, with unit squares. Opposite parity selects two of the four classes. Möbius inversion on the common odd divisor gives density
+\[
+ \frac12\sum_{d\ \mathrm{odd}}\frac{\mu(d)}{d^2}
+ =\frac{1}{2\zeta(2)(1-2^{-2})}=\frac4{\pi^2}.
+\]
+Summing the boundary errors for $d\le R$ costs $O(R\log(2R))$. Extending the main sum to infinity costs $O(R)$. The estimate persists with angular weight $f$, by partial summation in the angle since $f$ has bounded variation. Thus
+\[
+ \sum_{z\le X} f(\theta)
+ =\frac{2X}{\pi^2}\int_0^{\pi/4}f(\theta)\,d\theta
+   +O\big(\sqrt X\log(2X)\big).
+\]
+Splitting at $\pi/8$ evaluates the integral as $\pi/4+\log(1+\sqrt2)$. The coefficient of $X$ is $L/2$. Partial summation with $1/z$ proves (1), since $\int_1^\infty t^{-3/2}\log(2t)\,dt$ converges. Also $y\le z\le\sqrt2\,y$, so $w\ll1/z$ and $\sum_{z>X}w^2=O(1/X)$ by dyadic subdivision. This proves convergence of $K$.
+
+\newpage
+\sect{2. The jumps and the averaged error}
+\subt{Simultaneous jumps} Take an integer $M\ge 3$ and $N=M!$. For every shape with $z\le M$, both $y$ and $z$ divide $N$. The sum of its two floors is $Nw$ at $N$ and $Nw-2$ at $N-1$. Every other shape contributes a nonnegative jump. With $\Delta a(N)=a(N)-a(N-1)$, (1) gives
+\[
+ \frac{\Delta a(N)}N\ \geq\
+ 4H(M)-\frac4N\#\{z\le M\}
+ =2L\log M+O(1).
+\]
+Since $(M/2)^{\lfloor M/2\rfloor}\le M!\le M^M$, one has $\log\log N\sim\log M$. The increment of $K n^2-Ln\log n$ is $O(N)$. At least one of $|E(N)|$ and $|E(N-1)|$ is at least $|E(N)-E(N-1)|/2$. This proves the stated lower bound with coefficient $L$. It also rules out any linear-error approximation whose main term has increments $O(n)$.
+
+\subt{Averaging first} For $1\le n\le M$, write $F_n=\{n/y\}+\{n/z\}$ for each shape, where braces denote fractional parts. For $z\le M$ the square in the exact formula is $n^2w^2-2nwF_n+F_n^2$. Summing $F_n^2$ over $n$ and these shapes costs $O(M^2)$. For $z>M$ the true summand lies between zero and $n^2w^2$, so replacing it by $n^2w^2$ for all $n\le M$ costs $O(M^2)$ by the tail estimate. Hence
+\[
+ \sum_{n\le M}(a(n)-K n^2)
+ =-2\sum_{z\le M} w\sum_{n\le M} nF_n+O(M^2).
+\]
+For any integer $d\ge1$, the sequence $\{n/d\}-(d-1)/(2d)$ has period $d$, mean zero and partial sums $O(d)$. Summation by parts yields, uniformly for $d\le M$,
+\[
+ \sum_{n\le M} n\{n/d\}
+ =\frac{d-1}{2d}\sum_{n\le M} n+O(Md).
+\]
+Use this twice. The two means add to $1-w/2$, and $w(y+z)=O(1)$. The combined boundary error is $O(M)$ per shape; the $w^2$ correction contributes $O(M^2)$ because $K$ is finite. We obtain
+\[
+ \sum_{n\le M}(a(n)-K n^2)
+ =-2H(M)\sum_{n\le M}n+O(M^2)
+ =-\frac L2 M^2\log M+O(M^2).
+\]
+Finally, $\sum_{n\le M}n\log n=\tfrac12 M^2\log M+O(M^2)$ proves the averaged assertion.
+
+\newpage
+\sect{3. Fractional parts on intermediate scales}
+Let $T\le z<2T$ be one dyadic block. Fix $0<\delta<1/2$, and restrict temporarily to
+\[
+ n^\delta\le T\le n^{1-\delta}.
+\]
+For each choice $d=y$ or $d=z$ we claim, uniformly on these blocks, that
+\begin{equation}
+  \sum_{T\le z<2T}w\big(\{n/d\}-\tfrac12\big)=o_\delta(1).
+  \tag{2}
+\end{equation}
+Put $R=\sqrt T$, $s=u/R$, $t=v/R$. The scaled region $D$ has $s>t>0$ and $1\le s^2+t^2<2$. Split it at $s^2-t^2=2st$. The scaled denominator $Q=d/T$ is one of $s^2+t^2$, $s^2-t^2$, $2st$. On its applicable region it is bounded away from zero. The weight $Tw$ is bounded and piecewise smooth.
+
+Write $e(x)=\exp(2\pi\ii x)$. For every fixed nonzero integer $h$ we first show that the $w$-weighted sum of $e(hn/d)$ on the block is $o_\delta(1)$. Apply Möbius inversion to the coprimality condition. Discard common divisors $b>B$ in that inversion with absolute error $O(1/B)$: for each $b$ there are $O((R/b)^2)$ pairs divisible by $b$ for $b\le\sqrt2 R$, and $w=O(R^{-2})$. For each fixed $b\le B$ the remaining divisibility and parity conditions are fixed residue classes modulo $2b$.
+
+Choose an integer $k\ge3$ with $k>2(1-\delta)/\delta$. For each $Q$, the rational function $\partial_s^k(1/Q)$ is not identically zero: at a fixed interior $t>0$, $1/Q$ is a nonpolynomial rational function of $s$. Its zero set has area zero. The boundaries and the zero sets in the compact region can be covered by finitely many rectangles of arbitrarily small total area (using a bounding rectangle and a sufficiently fine mesh). On the remaining closed rectangles the absolute value of this derivative is bounded above and bounded away from zero. Replacing $Tw$ there by constants has arbitrarily small total normalized error by further subdivision. Ordinary lattice counts control the discarded regions uniformly as $R\to\infty$.
+
+On one fixed rectangle and one residue class, hold $v$ fixed and sum over $u=u_0+2b j$. There are $J\asymp R$ values of $j$. For the phase $h(n/T)/Q((u_0+2bj)/R,t)$ the absolute $k$th derivative with respect to $j$ is comparable to
+\[
+ \lambda=(n/T)R^{-k}.
+\]
+Its sign is constant on the rectangle. All comparison constants here may depend on $h,b,k$ and the fixed rectangle, independently of $v,n,T$.
+
+\newpage
+\sect{4. The pointwise second coefficient}
+We spell out the cancellation estimate used in (2). For some $\eta>0$ depending on $\delta,k$, one has $\lambda\ll J^{-\eta}$ and $J^k\lambda\gg J^\eta$ uniformly: indeed $n/T\le R^{2(1-\delta)/\delta}$ and $n/T\ge R^{2\delta/(1-\delta)}$. Theorem 1 of Heath-Brown [4] bounds the absolute exponential sum divided by $J$ by a constant times
+\[
+ J^\epsilon\left(\lambda^{1/[k(k-1)]}
+       +J^{-1/[k(k-1)]}
+       +(J^k\lambda)^{-2/[k^2(k-1)]}\right).
+\]
+Apply the theorem after shifting the interval and changing the sign of the phase if needed. A sufficiently small fixed $\epsilon>0$ gives $o(1)$ uniformly. Summing the rows costs $O(R)$, so the unweighted rectangle sum is $o(R^2)$. Restore the bounded weight, let the rectangle approximation errors tend to zero, and let $B\to\infty$. This proves the required exponential cancellation.
+
+For completeness, the weighted measures on fractional parts have uniformly bounded total mass. Upper and lower trigonometric-polynomial approximations in integral to the sawtooth $\{x\}-1/2$ may be obtained by continuous one-sided approximations across its single jump and uniform trigonometric approximation. Their constant terms can be taken arbitrarily close to zero. The nonzero Fourier modes vanish by the preceding estimate. This proves (2), including values at the jump.
+
+In the exact formula at $n$, expand the terms with $z\le n$ as on page 3. The squared fractional parts and the tail $z>n$ now cost $O(n)$, hence
+\[
+ a(n)-K n^2=-2n\sum_{z\le n} w\big(\{n/y\}+\{n/z\}\big)+O(n).
+\]
+Each complete intermediate block contributes $o_\delta(1)$ to the discrepancy from $H(n)$ by (2). The other blocks have total weight $O(\delta\log n+1)$, since each dyadic block has weight $O(1)$ by (1) or by lattice counting. This also covers the two cut blocks. Summing the $O(\log n)$ intermediate blocks, taking the upper limit after division by $\log n$, and then letting $\delta\downarrow0$ gives a discrepancy $o(\log n)$. Substitution of (1) proves $a(n)=K n^2-Ln\log n+o(n\log n)$.
+
+\small
+\sect{References}
+[1] J. Rodrigo, OEIS A400884, sequence, examples and floor formula. \href{https://oeis.org/A400884}{OEIS entry}.\par
+[2] B. Cloitre, \emph{Asymptotic behavior of A400884}, 8 November 2026, in particular Conjecture 1 and Sect.\ 4. \href{https://oeis.org/A400884/a400884_2.pdf}{Author's note}.\par
+[3] \texttt{Aryan-Poonacha}, earlier Lean disproof, 29 November 2026. \href{https://github.com/lefttosolve2/open-math-agents/pull/94553}{Left to Solve PR 94553}.\par
+[4] D. R. Heath-Brown, \emph{A new $k$th derivative estimate for exponential sums via Vinogradov's mean value}, Proc. Steklov Inst. Math. 296 (2017), 88--103, Theorem 1. \href{https://arxiv.org/abs/1601.04493}{arXiv:1601.04493}.
+\end{document}
